@@ -739,7 +739,7 @@ function fillSelects(){
  const fc=$('#fCard'),old=fc.value;fc.innerHTML='<option value="">Todos os cartões</option>'+S.cards.map(opt).join('');fc.value=old;
  const emps=[...new Set([...S.lan.map(empOf)])].sort((a,b)=>ORDER(a)-ORDER(b)||a.localeCompare(b));
  const fg=$('#fGroup'),og=fg.value;fg.innerHTML='<option value="">Todas</option>'+emps.map(g=>`<option>${esc(g)}</option>`).join('');fg.value=og;
- const units=[...new Set(S.lan.filter(l=>!fg.value||empOf(l)===fg.value).map(unitOf).filter(Boolean))].sort();
+ const units=[...new Set([...S.lan.filter(l=>!fg.value||empOf(l)===fg.value).map(unitOf).filter(Boolean),...Object.entries(UNID_FIXAS).filter(([e])=>!fg.value||e===fg.value).flatMap(([,u])=>u)])].sort();
  const fu=$('#fUnit'),ou=fu.value;fu.innerHTML='<option value="">Todas</option>'+units.map(u=>`<option>${esc(u)}</option>`).join('');fu.value=units.includes(ou)?ou:'';
  document.querySelectorAll('#fFat [name=card],#fLan [name=card]').forEach(s=>{s.innerHTML=S.cards.map(opt).join('')});
  const allE=[...new Set([...EMPRESAS,...emps])];$('#fLan [name=empresa]').innerHTML=allE.map(e=>`<option>${esc(e)}</option>`).join('');
@@ -800,6 +800,7 @@ function render(){
 
  // Pessoal x empresas
  const byG={};lanM.forEach(l=>{const g=empOf(l),u=unitOf(l)||'(sem unidade)';(byG[g]=byG[g]||{t:0,subs:{}});byG[g].t+=num(l.amount);byG[g].subs[u]=(byG[g].subs[u]||0)+num(l.amount)});
+ Object.entries(UNID_FIXAS).forEach(([g,us])=>{if(byG[g])us.forEach(u=>{if(!(u in byG[g].subs))byG[g].subs[u]=0})});
  const ident=Object.values(byG).reduce((a,g)=>a+g.t,0);
  let semDet=0;fatM.forEach(f=>{const s=lanM.filter(l=>l.card===f.card&&l.month===f.month).reduce((a,l)=>a+num(l.amount),0);semDet+=Math.max(0,num(f.amount)-s)});
  const rows=Object.entries(byG).sort((a,b)=>ORDER(a[0])-ORDER(b[0])||b[1].t-a[1].t);
@@ -888,7 +889,7 @@ function renderTab(m,SEL){
   const ls=S.lan.filter(l=>months.includes(l.month)&&lanFilter(l));
   const emps=[...new Set(ls.map(empOf))].sort((a,b)=>ORDER(a)-ORDER(b)||a.localeCompare(b));
   const cell=(e,mm)=>ls.filter(l=>empOf(l)===e&&l.month===mm).reduce((a,l)=>a+num(l.amount),0);
-  const units=e=>[...new Set(ls.filter(l=>empOf(l)===e).map(unitOf).filter(Boolean))].sort();
+  const units=e=>[...new Set([...ls.filter(l=>empOf(l)===e).map(unitOf).filter(Boolean),...(($('#fUnit').value||$('#fSearch').value.trim())?[]:(UNID_FIXAS[e]||[]))])].sort();
   let h=`<table class="matrix"><thead><tr><th>Pessoal / empresa</th>${months.map(x=>`<th class="num">${mLabel(x)}</th>`).join('')}</tr></thead><tbody>`;
   emps.forEach(e=>{
    h+=`<tr class="${isEmpresa(e)?'':''}"><td><i class="dot" style="background:${gcol(e)}"></i><b>${esc(e)}</b></td>${months.map(x=>{const v=cell(e,x);const r=S.reemb.find(z=>z.empresa===e&&z.month===x);return`<td class="num">${v?fmtN(v):'—'}${v&&isEmpresa(e)?`<div><label class="chk" style="justify-content:flex-end"><input type="checkbox" data-re="${esc(e)}|${x}" ${r&&r.ok?'checked':''} ${canWrite?'':'disabled'}>${r&&r.ok?'reembolsado'+(r.em?' '+dShort(new Date(r.em)):''):'a receber'}</label></div>`:''}</td>`}).join('')}</tr>`;

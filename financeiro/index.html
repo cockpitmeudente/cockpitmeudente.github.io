@@ -725,7 +725,9 @@ function empList(){return[...new Set([...EMPRESAS,...S.lan.map(empOf)])].filter(
 function renderEmpChips(sel,cur,onPick,later,sug){const box=$(sel);const list=empList().concat(later?['A classificar']:[]);
  box.innerHTML=list.map(e=>`<button type="button" data-e="${esc(e)}" class="${e===cur?'on':''} ${sug&&sug.e===e?'sug':''}"><i class="dot" style="background:${gcol(e)}"></i>${esc(e==='A classificar'?'Decidir depois':e)}</button>`).join('');
  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));onPick(b.dataset.e)})}
-function unitsFor(e){const c={};S.lan.forEach(l=>{if(empOf(l)===e){const u=unitOf(l);if(u)c[u]=(c[u]||0)+1}});return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,14)}
+// unidades que aparecem nas opções mesmo antes de ter compra lançada
+const UNID_FIXAS={'Grupo Meu Dente':['Itabaiana']};
+function unitsFor(e){const c={};S.lan.forEach(l=>{if(empOf(l)===e){const u=unitOf(l);if(u)c[u]=(c[u]||0)+1}});const us=Object.entries(c).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);(UNID_FIXAS[e]||[]).forEach(u=>{if(!us.includes(u))us.push(u)});return us.slice(0,20)}
 function unitChips(sel,e,input){const box=$(sel);const us=e&&e!=='Pessoal'&&e!=='A classificar'?unitsFor(e):[];
  box.innerHTML=us.map(u=>`<button type="button" class="${input.value===u?'on':''}">${esc(u)}</button>`).join('');
  box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{input.value=input.value===us[i]?'':us[i];unitChips(sel,e,input)})}
@@ -741,7 +743,7 @@ function fillSelects(){
  const fu=$('#fUnit'),ou=fu.value;fu.innerHTML='<option value="">Todas</option>'+units.map(u=>`<option>${esc(u)}</option>`).join('');fu.value=units.includes(ou)?ou:'';
  document.querySelectorAll('#fFat [name=card],#fLan [name=card]').forEach(s=>{s.innerHTML=S.cards.map(opt).join('')});
  const allE=[...new Set([...EMPRESAS,...emps])];$('#fLan [name=empresa]').innerHTML=allE.map(e=>`<option>${esc(e)}</option>`).join('');
- $('#units').innerHTML=[...new Set(S.lan.map(unitOf).filter(Boolean))].sort().map(u=>`<option value="${esc(u)}"></option>`).join('');
+ $('#units').innerHTML=[...new Set([...S.lan.map(unitOf).filter(Boolean),...Object.values(UNID_FIXAS).flat()])].sort().map(u=>`<option value="${esc(u)}"></option>`).join('');
 }
 function lanFilter(l,o){const fc=$('#fCard').value,fg=$('#fGroup').value,fu=$('#fUnit').value,q=$('#fSearch').value.trim().toLowerCase();
  return(!fc||l.card===fc)&&(o&&o.noGroup||!fg||empOf(l)===fg)&&(o&&o.noGroup||!fu||unitOf(l)===fu)&&(!q||[l.desc,empLabel(l),l.notes,cardName(l.card)].join(' ').toLowerCase().includes(q))}

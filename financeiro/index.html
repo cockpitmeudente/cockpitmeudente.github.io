@@ -1012,6 +1012,11 @@ function openLan(id){
  $('#dlgLan').showModal();
 }
 $('#btnNew').onclick=()=>openLan(null);
+const mDiff=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y1-y2)*12+(m1-m2)};
+function lanRecalcMes(){const f=$('#fLan');const c=card(f.card.value),d=parseISO(f.data.value);if(!c||!d)return;const mm=compFor(c,d);if(!mm)return;
+ let idx=0;if(editLan&&editLan.compra){const ms=S.lan.filter(l=>l.compra===editLan.compra&&l.card===editLan.card).map(l=>l.month).sort();idx=Math.max(0,ms.indexOf(editLan.month))}
+ f.month.value=shiftM(mm,idx)}
+$('#fLan [name=card]').addEventListener('change',lanRecalcMes);$('#fLan [name=data]').addEventListener('change',lanRecalcMes);
 $('#fLan').onsubmit=async e=>{e.preventDefault();const f=e.target;
  const empresa=f.empresa.value||'A classificar';let status=f.status.value;if(empresa==='A classificar'&&status==='Identificado')status='Pendente';if(empresa!=='A classificar'&&status==='Pendente')status='Identificado';
  const base={card:f.card.value,desc:f.desc.value.trim(),empresa,unidade:f.unidade.value.trim(),parcela:f.parcela.value.trim(),data:f.data.value,status,notes:f.notes.value.trim()};
@@ -1020,9 +1025,10 @@ $('#fLan').onsubmit=async e=>{e.preventDefault();const f=e.target;
   if(editLan){
    const todas=f.todas&&f.todas.checked&&editLan.compra;
    const alvo=todas?S.lan.filter(l=>l.compra===editLan.compra):[editLan];
+   const delta=mDiff(f.month.value,editLan.month);
    for(const l of alvo){const isSelf=l.id===editLan.id;
-    const d={id:l.id,compra:l.compra||'',source:l.source||'',card:l.card,month:isSelf?f.month.value:l.month,amount:isSelf?Math.round(num(f.amount.value)*100)/100:num(l.amount),desc:base.desc,empresa:base.empresa,unidade:base.unidade,parcela:base.parcela,data:base.data||l.data||'',status:base.status,notes:isSelf?base.notes:(l.notes||'')};
-    if(!isSelf&&d.card!==base.card)continue;await write('lancamentos/'+l.id,d,'set')}
+    const d={id:l.id,compra:l.compra||'',source:l.source||'',card:base.card,month:isSelf?f.month.value:shiftM(l.month,delta),amount:isSelf?Math.round(num(f.amount.value)*100)/100:num(l.amount),desc:base.desc,empresa:base.empresa,unidade:base.unidade,parcela:base.parcela,data:base.data||l.data||'',status:base.status,notes:isSelf?base.notes:(l.notes||'')};
+    await write('lancamentos/'+l.id,d,'set')}
    toast(alvo.length>1?alvo.length+' parcelas atualizadas':'Parcela atualizada')}
   else{const n=Math.max(1,Math.min(24,parseInt(f.parcelas.value)||1));const k=base.card+'-'+slug(base.desc)+'-'+Date.now().toString(36);
    for(let i=0;i<n;i++){const mm=shiftM(f.month.value,i);await write('lancamentos/'+k+'-'+mm,{...base,id:k+'-'+mm,compra:k,month:mm,amount:Math.round(num(f.amount.value)*100)/100,source:'Lançado no Cockpit',notes:(n>1?`Parcela ${i+1}/${n}. `:'')+base.notes},'set')}

@@ -192,10 +192,10 @@ input[type=date]{color-scheme:dark}
    <div class="seg" id="modeSeg"><button data-mode="mes" class="on">Mês da fatura</button><button data-mode="datas">Datas</button></div>
   </div>
   <label class="field" id="boxMes">Competência (mês da fatura)
-   <div class="monthnav"><button class="btn mini" id="prev" aria-label="Mês anterior">◀</button><input type="month" id="month"><button class="btn mini" id="next" aria-label="Próximo mês">▶</button></div>
+   <div class="monthnav"><button class="btn mini" id="prev" aria-label="Mês anterior">◀</button><input type="month" min="2020-01" max="2040-12" id="month"><button class="btn mini" id="next" aria-label="Próximo mês">▶</button></div>
   </label>
   <div class="field" id="boxDatas" hidden>Vencimento entre
-   <div class="monthnav"><input type="date" id="dFrom"><span class="sub">até</span><input type="date" id="dTo"></div>
+   <div class="monthnav"><input type="date" min="2020-01-01" max="2040-12-31" id="dFrom"><span class="sub">até</span><input type="date" min="2020-01-01" max="2040-12-31" id="dTo"></div>
    <div class="chips" id="chips"><button class="chip" data-q="hoje">Hoje</button><button class="chip" data-q="7">Próx. 7 dias</button><button class="chip" data-q="15">Próx. 15 dias</button><button class="chip" data-q="30">Próx. 30 dias</button><button class="chip" data-q="mes">Este mês</button><button class="chip" data-q="prox">Mês que vem</button></div>
   </div>
   <label class="field">Cartão<select id="fCard"><option value="">Todos os cartões</option></select></label>
@@ -247,11 +247,11 @@ input[type=date]{color-scheme:dark}
 
 <dialog class="dlg" id="dlgFat"><h2 id="dlgFatT">Fatura</h2><form id="fFat">
  <label>Cartão<select name="card" required></select></label>
- <label>Competência<input type="month" name="month" required></label>
+ <label>Competência<input type="month" min="2020-01" max="2040-12" name="month" required></label>
  <label>Valor total da fatura (R$)<input name="amount" type="number" step="0.01" required inputmode="decimal"></label>
  <label>Conciliação<select name="status"><option>Não conciliado</option><option>Conciliado</option></select></label>
  <label class="chk"><input type="checkbox" name="pago"> Fatura paga</label>
- <label>Data do pagamento<input type="date" name="pagoEm"></label>
+ <label>Data do pagamento<input type="date" min="2020-01-01" max="2040-12-31" name="pagoEm"></label>
  <label class="wide">Observações<textarea name="notes" rows="2"></textarea></label>
  <p class="help" id="fatDates"></p>
  <menu class="wide"><button class="btn" type="button" data-close>Cancelar</button><button class="btn gold" type="submit">Salvar</button></menu>
@@ -259,14 +259,14 @@ input[type=date]{color-scheme:dark}
 
 <dialog class="dlg" id="dlgLan"><h2 id="dlgLanT">Compra</h2><form id="fLan">
  <label>Cartão<select name="card" required></select></label>
- <label>Competência da 1ª parcela<input type="month" name="month" required></label>
+ <label>Competência da 1ª parcela<input type="month" min="2020-01" max="2040-12" name="month" required></label>
  <label class="wide">Fornecedor / descrição<input name="desc" required placeholder="Ex.: Conceito Móveis"></label>
  <label>Valor da parcela (R$)<input name="amount" type="number" step="0.01" required inputmode="decimal"></label>
  <label id="parcLbl">Quantas parcelas lançar<input name="parcelas" type="number" min="1" max="24" value="1"></label>
  <label>Quem paga (empresa)<select name="empresa"></select></label>
  <label>Unidade / centro de custo<input name="unidade" list="units" placeholder="Ex.: Barra da Estiva"><datalist id="units"></datalist></label>
  <label>Parcelamento (como no controle)<input name="parcela" placeholder="Ex.: 6X · vazio = à vista"></label>
- <label>Data da compra (opcional)<input type="date" name="data"></label>
+ <label>Data da compra (opcional)<input type="date" min="2020-01-01" max="2040-12-31" name="data"></label>
  <label>Situação<select name="status"><option>Identificado</option><option>Pendente</option><option>Cancelamento a conferir</option><option>Conciliado</option></select></label>
  <label class="wide">Observações<textarea name="notes" rows="2"></textarea></label>
  <p class="help">As parcelas detalham a fatura; não são somadas de novo ao total da fatura. Para mudar o total, edite a fatura na aba Faturas.</p>
@@ -295,11 +295,11 @@ input[type=date]{color-scheme:dark}
  </div>
  <fieldset class="grid wide" id="fotoFields" hidden>
   <label>Cartão<select name="card" required></select></label>
-  <label>Data da compra<input type="date" name="data"></label>
+  <label>Data da compra<input type="date" min="2020-01-01" max="2040-12-31" name="data"></label>
   <label class="wide">Fornecedor<input name="desc" required placeholder="Ex.: Leo Madeiras"></label>
   <label>Valor da parcela (R$)<input name="amount" type="number" step="0.01" required inputmode="decimal"></label>
   <label>Parcelas<input name="n" type="number" min="1" max="24" value="1" inputmode="numeric"></label>
-  <label class="wide">Entra na fatura de (1ª parcela)<input type="month" name="month" required><span class="sub" id="fotoComp"></span></label>
+  <label class="wide">Entra na fatura de (1ª parcela)<input type="month" min="2020-01" max="2040-12" name="month" required><span class="sub" id="fotoComp"></span></label>
   <div class="wide"><span class="qlbl">Quem paga? <span class="sub" id="fotoSug"></span></span><div class="empchips" id="fotoEmps"></div></div>
   <label class="wide">Unidade / centro de custo (opcional)<input name="unidade" list="units" placeholder="Ex.: Barra da Estiva"></label>
   <div class="wide empchips sm" id="fotoUnits"></div>
@@ -977,6 +977,8 @@ function renderTab(m,SEL){
 // ---------- escrita ----------
 async function write(path,data,mode){
  if(!db||!canWrite){toast('Sem permissão para alterar');throw new Error('ro')}
+ if(data&&mode!=='delete'){const bad=(data.month!=null&&!/^20[2-4]\d-(0[1-9]|1[0-2])$/.test(String(data.month)))||(data.data&&!/^20[2-4]\d-\d{2}-\d{2}$/.test(String(data.data)))||(data.pagoEm&&!/^20[2-4]\d-\d{2}-\d{2}$/.test(String(data.pagoEm)));
+  if(bad){toast('Mês ou data inválidos: confira o ano (ex.: 2026).');throw new Error('data')}}
  try{const ref=db.doc(path);if(mode==='delete')await ref.delete();else if(mode==='update')await ref.update(data);else await ref.set(data)}
  catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;render();toast('Esta conta não pode alterar os dados')}else if(e&&e.code==='quota_exceeded')toast('Limite do banco atingido: '+(e.message||''));else toast('Não foi possível salvar. Tente de novo.');throw e}
 }
